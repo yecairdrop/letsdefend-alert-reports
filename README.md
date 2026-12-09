@@ -12,6 +12,7 @@ verdict with rationale, and the response actions taken.
 | # | Alert | Category | Verdict | Report |
 |---|-------|----------|---------|--------|
 | 1 | SOC141 - Phishing URL Detected | Phishing / Proxy | ✅ True Positive | [Read](reports/SOC141-phishing-url-detected.md) |
+| 2 | SOC140 - Phishing Mail Detected - Suspicious Task Scheduler | Phishing / Exchange | ✅ True Positive (blocked) | [Read](reports/SOC140-phishing-mail-suspicious-task-scheduler.md) |
 
 *(Updated with every new investigation.)*
 
