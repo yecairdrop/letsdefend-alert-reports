@@ -1,27 +1,43 @@
-# SOC Alarm İnceleme Raporlarım
-*SOC Alert Investigation Reports — hands-on Tier 1 analyst practice writeups (LetsDefend)*
+# LetsDefend SOC Alert Investigation Reports
 
-LetsDefend platformunda Tier 1 SOC analisti pratiği olarak incelediğim alarmların
-raporları. Her rapor; alarmın özeti, izlediğim inceleme adımları, topladığım kanıtlar,
-MITRE ATT&CK eşlemesi ve verdiğim TP/FP kararını gerekçesiyle içerir.
+Hands-on **Tier 1 SOC Analyst** practice: investigation writeups for SOC alerts
+I triaged on the [LetsDefend](https://letsdefend.io) platform.
 
-## Raporlar
+Every report documents the full investigation — not just the answer:
+alert summary, hypothesis, evidence collected, kill chain / MITRE ATT&CK mapping,
+verdict with rationale, and the response actions taken.
 
-| # | Alarm | Tür | Karar | Rapor |
-|---|-------|-----|-------|-------|
-| 1 | SOC141 - Phishing URL Detected | Phishing / Proxy | True Positive | [Rapor](raporlar/SOC141-phishing-url-detected.md) |
+## 📂 Reports
 
-*(Tablo her yeni raporla güncellenir)*
+| # | Alert | Category | Verdict | Report |
+|---|-------|----------|---------|--------|
+| 1 | SOC141 - Phishing URL Detected | Phishing / Proxy | ✅ True Positive | [Read](reports/SOC141-phishing-url-detected.md) |
 
-## Kullandığım yöntem
+*(Updated with every new investigation.)*
 
-1. **Oku** — alarmın kuralını ve ham veriyi anla
-2. **Hipotez kur** — "bu gerçekse ne olmuş olmalı?"
-3. **Kanıt topla** — log, EDR, header, hash/IP sorguları (VirusTotal, AbuseIPDB)
-4. **Karar ver** — True Positive / False Positive, kanıta dayalı
-5. **Raporla** — bir sonraki analistin benden devralabileceği netlikte
+## 🔍 Methodology
 
-## Araçlar
+Each alert is handled with the same 5-step triage discipline:
 
-LetsDefend (SIEM/Monitoring, Log Management, EDR, Case Management, Threat Intel,
-Sandbox) · VirusTotal · AbuseIPDB · MXToolbox · Cisco Talos
+1. **Read** — understand the rule, extract who / what / where from the raw alert
+2. **Hypothesize** — "if this is real, what must have happened?"
+3. **Collect evidence** — log analysis (proxy, mail, OS), EDR process review,
+   OSINT lookups (VirusTotal, AbuseIPDB, sandbox detonation) — IOCs are never
+   opened locally, internal identifiers are never submitted to external services
+4. **Decide** — True / False Positive, based on evidence only
+5. **Report** — written so the next analyst can take over without asking questions
+
+Closing checklist on every alert: *Did I over-trust VirusTotal? Did I cut the
+sandbox short? Did I check for other victims? Did I check the scan date?*
+
+## 🛠 Tooling
+
+**Platform:** LetsDefend SIEM (Monitoring) · Log Management · EDR (Endpoint
+Security) · Case Management · Threat Intel · Sandbox
+
+**External:** VirusTotal · Hybrid Analysis · AbuseIPDB · MXToolbox · Cisco Talos
+
+## ⚠️ Note
+
+All investigations are performed in LetsDefend's simulated SOC environment for
+training purposes. Malicious indicators in reports are defanged (`hxxp`, `[.]`).
