@@ -15,6 +15,7 @@ verdict with rationale, and the response actions taken.
 | 2 | SOC140 - Phishing Mail Detected - Suspicious Task Scheduler | Phishing / Exchange | ✅ True Positive (blocked) | [Read](reports/SOC140-phishing-mail-suspicious-task-scheduler.md) |
 | 3 | SOC114 - Malicious Attachment Detected | Phishing / Exchange | ✅ True Positive (executed, C2, contained) | [Read](reports/SOC114-malicious-attachment-detected.md) |
 | 4 | SOC120 - Phishing Mail Detected - Internal to Internal | Phishing / Exchange | ❎ False Positive | [Read](reports/SOC120-phishing-mail-internal-to-internal.md) |
+| 5 | Challenge: Phishing Email (German PayPal lure) | Email header & URL analysis | 🎣 Phishing (5/5 solved) | [Read](reports/challenge-phishing-email.md) |
 
 *(Updated with every new investigation.)*
 
