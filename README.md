@@ -16,6 +16,7 @@ verdict with rationale, and the response actions taken.
 | 3 | SOC114 - Malicious Attachment Detected | Phishing / Exchange | ✅ True Positive (executed, C2, contained) | [Read](reports/SOC114-malicious-attachment-detected.md) |
 | 4 | SOC120 - Phishing Mail Detected - Internal to Internal | Phishing / Exchange | ❎ False Positive | [Read](reports/SOC120-phishing-mail-internal-to-internal.md) |
 | 5 | Challenge: Phishing Email (German PayPal lure) | Email header & URL analysis | 🎣 Phishing (5/5 solved) | [Read](reports/challenge-phishing-email.md) |
+| 6 | SOC165 - Possible SQL Injection Payload Detected | Web Attack / SQLi | ✅ True Positive (unsuccessful) | [Read](reports/SOC165-possible-sql-injection-payload-detected.md) |
 
 *(Updated with every new investigation.)*
 
