@@ -18,6 +18,7 @@ verdict with rationale, and the response actions taken.
 | 5 | Challenge: Phishing Email (German PayPal lure) | Email header & URL analysis | 🎣 Phishing (5/5 solved) | [Read](reports/challenge-phishing-email.md) |
 | 6 | SOC165 - Possible SQL Injection Payload Detected | Web Attack / SQLi | ✅ True Positive (unsuccessful) | [Read](reports/SOC165-possible-sql-injection-payload-detected.md) |
 | 7 | SOC166 - Javascript Code Detected in Requested URL | Web Attack / XSS | ✅ True Positive (unsuccessful) | [Read](reports/SOC166-javascript-code-detected-in-requested-url.md) |
+| 8 | SOC167 - LS Command Detected in Requested URL | Web Attack / Command Injection rule | ❎ False Positive | [Read](reports/SOC167-ls-command-detected-in-requested-url.md) |
 
 *(Updated with every new investigation.)*
 
