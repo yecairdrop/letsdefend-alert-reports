@@ -1,63 +1,45 @@
-# EventID 86 - SOC141 - Phishing URL Detected
+# SOC141 - Phishing URL Detected
 
-**Date:** 2021-03-22 21:23 (alert) / İnceleme: 2026-12-09
 **Analyst:** Yakup Efe Çelebi
-**Severity:** Low (rule) — inceleme sonrası yükseltildi
-**Verdict: TRUE POSITIVE**
+**Platform:** LetsDefend SOC simulation
+**Category:** Phishing / Proxy · **MITRE:** T1566.002 (Spearphishing Link)
+**Status:** Investigated and closed (playbook completed)
 
-## 1. Alert Summary
-Proxy-based phishing URL alert. User **ellie** on host **EmilyComp (172.16.17.49)**
-requested a suspicious URL delivered via e-mail:
+> This writeup documents how the alert was investigated, not the answer key.
+> The verdict, playbook answers and exact findings are left out on purpose so
+> the exercise stays an exercise.
 
-```
-hxxp://mogagrocol[.]ru/wp-content/plugins/akismet/fv/index.php?email=ellie@letsdefend[.]io
-```
+## 1. What the Alert Showed
+A proxy-based rule flagged an internal user's request to a URL that had been
+delivered by e-mail. The alert provides the user, the host, the requested URL,
+the destination address and the proxy's device action.
 
-Destination: **91.189.114.8:80** (HTTP, unencrypted). Device action: **Allowed**.
-User-Agent: Chrome 79 on Windows 7 (outdated OS/browser).
+## 2. Questions I Set Out to Answer
+1. Did the user only receive the link, or did the browser actually request it?
+2. Is the URL malicious?
+3. Did any other host in the network contact the same destination?
+4. If the link was opened, does the host need to be contained?
 
-## 2. Hypothesis
-If real: a phishing e-mail reached the user, the user clicked the link,
-and the machine may have downloaded/executed a payload.
+## 3. How I Investigated
+- **Click or no click:** searched Log Management for the source host and
+  filtered on proxy logs. A proxy record of the full URL means the browser made
+  the request; mail delivery alone would only appear in mail logs.
+- **URL reputation:** submitted the URL to a sandbox (Hybrid Analysis) and to
+  VirusTotal, and read the URL structure itself (path, parameters) for
+  phishing patterns. The URL was never opened on my own machine.
+- **Scope:** searched the domain and the destination IP across all logs to see
+  whether other devices reached the same indicator.
+- **Endpoint:** reviewed the host in Endpoint Security and decided on
+  containment based on the evidence above.
+- **Documentation:** recorded the indicators as case artifacts.
 
-## 3. Investigation & Evidence
-
-**a) Did the user click? — YES**
-Log Management (type: Proxy) shows the request at **2021-03-22 21:23:54**,
-source 172.16.17.49:55662 → 91.189.114.8:80, action **Allowed**.
-A proxy log of the full Request URL means the browser actually made the request
-(mail delivery alone would only appear in Exchange logs, not Proxy).
-
-**b) Is the URL malicious? — YES**
-- Hybrid Analysis (Falcon Sandbox): **MALICIOUS (100/100)** — URL fetched and
-  classified; page serves a file ("MS Windows 95 Internet shortcut" type),
-  file hash recorded as artifact.
-- VirusTotal: no current detections — treated as supporting evidence only
-  (old campaign; absence in feeds does not mean clean).
-- URL structure is classic phishing: compromised WordPress site
-  (`/wp-content/plugins/akismet/` path abused) + `email=` parameter used to
-  validate victim addresses.
-
-**c) Scope — single victim**
-Searched domain `mogagrocol` and IP `91.189.114.8` in Log Management:
-**only one access from one host** (EmilyComp). No other devices contacted the IOC.
-
-**d) Anomaly noted**
-Username is *ellie* but hostname is *EmilyComp* — possible shared machine;
-flagged in the case notes.
-
-## 4. Kill Chain / MITRE Mapping
-- Cyber Kill Chain: **Delivery → (user click) Exploitation attempt**
-- MITRE ATT&CK: **Initial Access → T1566.002 Phishing: Spearphishing Link**
-
-## 5. Verdict & Rationale
-**TRUE POSITIVE.** The URL is confirmed malicious (sandbox verdict 100/100,
-serves a payload), was delivered by e-mail, and the user **accessed it**
-(proxy log, action Allowed). Not a false alarm or benign rule match.
-
-## 6. Actions Taken / Recommendations
-- **Containment:** EmilyComp isolated via EDR
-- IOCs (URL, domain, IP, file hash) added as case artifacts
-- Recommended: delete the phishing mail from all mailboxes, block domain/IP
-  at proxy/firewall, reset ellie's credentials, update Windows 7 / Chrome 79
-  (M1032 MFA + patching would reduce recurrence)
+## 4. Lessons Learned
+- A proxy log and a mail log answer different questions: "was it delivered"
+  versus "was it visited".
+- An empty VirusTotal result is not proof of a clean URL, especially for old
+  campaigns. A sandbox run is stronger evidence than a reputation lookup.
+- Scoping (who else touched this indicator) is part of every investigation,
+  not an optional extra.
+- Small inconsistencies in the alert, such as a username that does not match
+  the hostname, are worth noting in the case even if they do not change the
+  outcome.

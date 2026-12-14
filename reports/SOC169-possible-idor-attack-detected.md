@@ -1,100 +1,43 @@
 # SOC169 - Possible IDOR Attack Detected
 
 **Analyst:** Yakup Efe Çelebi
-**Platform:** LetsDefend — Investigation Channel
-**Verdict:** ✅ **True Positive** (attack successful — other users' data returned)
+**Platform:** LetsDefend SOC simulation
+**Category:** Web Attack · **MITRE:** T1190 (Exploit Public-Facing Application)
+**Status:** Investigated and closed (playbook completed)
 
----
+> This writeup documents how the alert was investigated, not the answer key.
+> The verdict, playbook answers and exact findings are left out on purpose so
+> the exercise stays an exercise.
 
-## 1. Alert Summary
+## 1. What the Alert Showed
+A rule fired on repeated POST requests from one external address to the same
+user-information endpoint of an internal web server. The trigger reason is
+consecutive requests to the same page.
 
-| Field | Value |
-|---|---|
-| Event ID | 119 |
-| Event Time | 2022-02-28 22:48:05 +03:00 |
-| Rule | SOC169 - Possible IDOR Attack Detected |
-| Alert Type | Web Attack |
-| Severity / Difficulty | Medium / Medium |
-| MITRE ATT&CK | T1190 — Exploit Public-Facing Application |
-| Hostname | WebServer1005 |
-| Destination IP | 172.16.17.15 (internal web server) |
-| Source IP | 134.209.118[.]137 (external) |
-| Requested URL | `https://172.16.17.15/get_user_info/` |
-| HTTP Method | POST |
-| Device Action | Allowed |
-| Trigger Reason | consecutive requests to the same page |
+## 2. Questions I Set Out to Answer
+1. What changes between the requests?
+2. Is this one user looking at their own data, or one source walking through
+   other users' records?
+3. Is this an authorized test, and in which direction does the traffic flow?
+4. Did the server hand over the requested records?
 
-## 2. What Makes This Request Suspicious
+## 3. How I Investigated
+- **Reading the parameter:** the identifier is in the POST body, so I opened
+  the raw log of each request to see which value was sent.
+- **Pattern:** listed the requests in order and looked at how the identifier
+  changes from one to the next.
+- **Response comparison:** put status code and response size side by side for
+  each identifier. If access control works, every foreign identifier gets the
+  same refusal; if it does not, each one returns different content.
+- **Planned test and direction:** mailbox search and address classification.
+- **Evidence source:** did not use endpoint command history here, because this
+  attack type does not execute anything on the server.
 
-IDOR (Insecure Direct Object Reference) has no payload. Nothing in the request
-looks malicious — no quotes, no tags, no shell characters:
-
-```
-POST /get_user_info/
-POST Parameters: ?user_id=1
-```
-
-A single request like this is normal application use. What makes it an attack
-is the **pattern**: the same source asks the same endpoint for one user ID
-after another. A legitimate user only ever needs their own.
-
-## 3. Log Analysis
-
-All requests from 134.209.118[.]137 were reviewed in Log Management (raw logs,
-since the parameter is in the POST body and not in the URL).
-
-- Every request is a POST to `/get_user_info/`.
-- The `user_id` value changes from request to request — IDs 1 through 4 were
-  requested one by one.
-- Every request returned **HTTP 200**.
-- The **response size differs per ID** (for example `user_id=1` → 188 bytes).
-
-## 4. Planned Test Check
-
-No planned-test notification matching this source, target and date was
-identified → **Not planned**.
-
-## 5. Direction of Traffic
-
-External source → internal web server: **Internet → Company Network**.
-
-## 6. Was the Attack Successful?
-
-For IDOR the evidence is the response, not the endpoint — no command runs on
-the server, so command history has nothing to show.
-
-- If access control worked, every foreign ID would get the same answer: an
-  error page of constant size, a 403, or a redirect.
-- Here each ID returned **200 with a different size**. Different sizes mean
-  different content — a separate user record for each ID.
-
-→ The application returned other users' information to an external
-source that had no reason to see them. **Attack successful.**
-
-## 7. Verdict & Rationale
-
-**True Positive.** An external address enumerated user IDs on
-`/get_user_info/` and received a distinct, successful response for each one.
-User data was disclosed.
-
-## 8. Actions Taken / Recommended
-
-- Alert closed as **True Positive** and **escalated to Tier 2** — personal
-  data of multiple users was exposed.
-- Recommended: block 134.209.118[.]137 at the perimeter.
-- Recommended: identify exactly which user records were returned, for impact
-  assessment and any notification duty.
-- Recommended: fix `/get_user_info/` so the server checks that the requested
-  `user_id` belongs to the authenticated session.
-
-## 9. Lessons Learned
-
-- **IDOR hides in normal-looking traffic.** There is no signature to match;
-  the detection is behavioral — one source, one endpoint, many IDs.
-- **Response size is the success test.** Same size for every ID means access
-  was denied; a different size per ID means real records came back.
-- **The HTTP method depends on the application, not on the attack type.**
-  The ID was in the POST body here, so the URL column alone showed nothing.
-- **Pick the evidence source by attack type.** Command history decided the
-  command injection case (SOC168); here it is irrelevant and the web log
-  decides.
+## 4. Lessons Learned
+- IDOR has no payload. Every individual request looks legitimate; the
+  detection is behavioral: one source, one endpoint, many identifiers.
+- Response size is the test for success in this attack type.
+- The HTTP method depends on how the application is built, not on the attack
+  type. Both the URL and the POST parameters have to be read every time.
+- The right evidence source depends on the attack type. What settles a
+  command injection case tells you nothing here.

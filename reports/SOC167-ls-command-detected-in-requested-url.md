@@ -1,98 +1,49 @@
 # SOC167 - LS Command Detected in Requested URL
 
 **Analyst:** Yakup Efe Çelebi
-**Platform:** LetsDefend — Investigation Channel
-**Verdict:** ❎ **False Positive** (substring match on the word "skills")
+**Platform:** LetsDefend SOC simulation
+**Category:** Web Attack · **MITRE:** T1190 (Exploit Public-Facing Application)
+**Status:** Investigated and closed (playbook completed)
 
----
+> This writeup documents how the alert was investigated, not the answer key.
+> The verdict, playbook answers and exact findings are left out on purpose so
+> the exercise stays an exercise.
 
-## 1. Alert Summary
+## 1. What the Alert Showed
+A rule named after OS command injection fired on a GET request. The trigger
+reason states that the URL contains the string "LS". The alert provides the
+source host, source and destination addresses and the requested URL.
 
-| Field | Value |
-|---|---|
-| Event ID | 117 |
-| Rule | SOC167 - LS Command Detected in Requested URL |
-| Alert Type | Web Attack |
-| Severity / Difficulty | High / Easy |
-| MITRE ATT&CK | T1190 — Exploit Public-Facing Application |
-| Hostname | EliotPRD (client) |
-| Source IP | 172.16.17.46 (internal) |
-| Destination IP | 188.114.96[.]15 (external — letsdefend.io) |
-| Requested URL | `https://letsdefend.io/blog/?s=skills` |
-| HTTP Method | GET |
-| Device Action | Allowed |
-| Trigger Reason | URL Contains LS |
+## 2. Questions I Set Out to Answer
+1. Where exactly does the matched string appear in the URL, and in what
+   context?
+2. Which side is internal and which is external, so in which direction does
+   the traffic flow?
+3. What else did the same source do?
+4. Does the source host itself show anything unusual?
 
-## 2. Requested URL Analysis
+## 3. How I Investigated
+- **Context of the match:** read the requested URL before opening any log and
+  checked whether the matched string stands as a command (after a separator
+  such as `;`, `|` or `&&`, or as a standalone token) or is simply part of
+  something else.
+- **Direction:** classified source and destination as internal or external.
+- **Other traffic:** reviewed every request from the source in Log Management:
+  destinations, status codes, response sizes and whether the sequence looks
+  like an attacker iterating on payloads or like a person browsing.
+- **Endpoint:** reviewed the source host's terminal history in Endpoint
+  Security.
+- **Rule feedback:** wrote a tuning recommendation for the rule based on how
+  it matches.
 
-The rule name suggests OS command injection, so the first question is whether
-`ls` appears in the URL **as a command**. It does not:
-
-- The only occurrence of `ls` is the last two letters of the search term
-  **`skills`** (`?s=skills`).
-- There is no command separator (`;`, `|`, `&&`, backticks), no shell syntax,
-  no encoded payload.
-- The request is a plain blog search on a public website.
-
-The trigger reason confirms the cause: the rule matches the bare substring
-"LS" anywhere in the URL, without any command context.
-
-## 3. Direction of Traffic
-
-Source 172.16.17.46 is an internal client; destination 188.114.96[.]15 is a
-public address → **Company Network → Internet**. This is an employee browsing
-an external site, not an inbound attack against company assets.
-
-## 4. Other Traffic From the Same Source
-
-A harmless trigger request does not clear the source device by itself, so all
-traffic from 172.16.17.46 was reviewed in Log Management.
-
-| Request | Status | Response Size |
-|---|---|---|
-| `https://letsdefend.io/blog/` | 200 | 3527 |
-| `https://letsdefend.io/blog/red-team-vs-blue-team-learn-the-difference/` | 200 | 6412 |
-| `https://letsdefend.io/blog/soc-analyst-career-without-a-degree/` | 200 | 4624 |
-
-Other requests from the same source exist, and all of them are ordinary page
-views of the same blog: Firefox user agent, HTTP 200, response sizes that vary
-with the page content. No payload evolution, no suspicious destinations.
-
-## 5. Endpoint Check
-
-EliotPRD was reviewed in Endpoint Security. Terminal History contains a single
-benign command (`date`). Nothing indicates the host is compromised or being
-used to launch attacks.
-
-Note on scope: a command injection would execute on the **destination**
-server, not on the requesting client, so this check cannot prove or disprove
-injection. It only supports that the source host itself is clean.
-
-## 6. Verdict & Rationale
-
-**False Positive.** The rule fired on the substring "ls" inside the word
-"skills". The request is a legitimate blog search from an internal user, and
-the rest of the source's traffic is normal browsing.
-
-## 7. Recommendation
-
-Tune the rule so it matches `ls` in command context only — after a command
-separator (`;ls`, `|ls`, `&&ls`) or as a standalone token — instead of a plain
-substring. As written, it will fire on any URL containing words such as
-"skills", "tools" or "details".
-
-## 8. Lessons Learned
-
-My verdict was correct on the first attempt, but I misread one step of the
-platform playbook and had to re-run it. I had treated a question about the
-source's other traffic as if it only asked about *malicious* traffic.
-
-- **Read each step literally.** Whether other traffic exists and whether that
-  traffic is malicious are two separate questions, and they are checked in
-  that order.
-- **A rule's name is not evidence.** "LS Command Detected" was a string match
-  with no command behind it. The verdict comes from the URL and the traffic,
-  not from the alert title.
-- **"This request is harmless" and "this source is harmless" are two separate
-  statements.** Before closing as False Positive, review everything the source
-  did.
+## 4. Lessons Learned
+- A rule's name is not evidence. The verdict comes from the URL and the
+  traffic, not from the alert title.
+- "This request is harmless" and "this source is harmless" are two separate
+  statements. Both have to be checked before an alert is closed.
+- Command injection executes on the host that *receives* the request. Checking
+  the sender's terminal history shows whether that machine is healthy, but it
+  cannot prove or disprove an injection on the destination.
+- Read each playbook step literally. I misread one step on the first run and
+  had to repeat it: whether other traffic exists and whether that traffic is
+  malicious are two different questions.

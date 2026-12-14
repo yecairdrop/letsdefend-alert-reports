@@ -1,103 +1,45 @@
 # SOC170 - Passwd Found in Requested URL - Possible LFI Attack
 
 **Analyst:** Yakup Efe Çelebi
-**Platform:** LetsDefend — Investigation Channel
-**Verdict:** ✅ **True Positive** (attack unsuccessful — server error, empty response)
+**Platform:** LetsDefend SOC simulation
+**Category:** Web Attack · **MITRE:** T1190 (Exploit Public-Facing Application)
+**Status:** Investigated and closed (playbook completed)
 
----
+> This writeup documents how the alert was investigated, not the answer key.
+> The verdict, playbook answers and exact findings are left out on purpose so
+> the exercise stays an exercise.
 
-## 1. Alert Summary
+## 1. What the Alert Showed
+A rule fired on a GET request to an internal web server because the URL
+contained the string "passwd" in a file parameter. The alert provides the
+source and destination addresses and the requested URL.
 
-| Field | Value |
-|---|---|
-| Event ID | 120 |
-| Event Time | 2022-03-01 10:10:41 +03:00 |
-| Rule | SOC170 - Passwd Found in Requested URL - Possible LFI Attack |
-| Alert Type | Web Attack |
-| Severity / Difficulty | High / Easy |
-| MITRE ATT&CK | T1190 — Exploit Public-Facing Application |
-| Hostname | WebServer1006 |
-| Destination IP | 172.16.17.13 (internal web server) |
-| Source IP | 106.55.45[.]162 (external) |
-| Requested URL | `https://172.16.17.13/?file=../../../../etc/passwd` |
-| HTTP Method | GET |
-| Device Action | Allowed |
-| Trigger Reason | URL Contains passwd |
+## 2. Questions I Set Out to Answer
+1. Is the matched string part of a real file path, or part of something
+   harmless?
+2. Is the parameter pointing at a local file or at a remote address?
+3. How many requests did the source send, and did it try variations?
+4. Did the server return the file?
 
-## 2. Payload Analysis
+## 3. How I Investigated
+- **Context of the match:** read the parameter value piece by piece: what the
+  parameter is for, what each `../` does, and which file the path ends at.
+  After an earlier alert where a substring rule matched inside an ordinary
+  word, this check comes first.
+- **Local or remote:** a local path with directory traversal and an external
+  `http://` address are two different attack types, so the parameter value
+  decides which one this is.
+- **Log review:** searched Log Management for the source and counted its
+  requests, looking for encoded variants or other target files.
+- **Response check:** read the status code and response size and compared them
+  with what a returned file would look like.
+- **Planned test and direction:** mailbox search and address classification.
 
-```
-/?file=../../../../etc/passwd
-```
-
-- The `file` parameter tells the application which file to load.
-- `../` moves one directory up; four of them climb out of the web root toward
-  the filesystem root.
-- `/etc/passwd` is the Linux file listing local user accounts — the standard
-  first target when testing for file inclusion.
-
-This is a **Local File Inclusion** attempt using directory traversal. The
-parameter value is a local path, not an `http://` address, so it is LFI rather
-than RFI.
-
-The rule matches the bare string "passwd", so the context had to be checked
-(compare SOC167, where "ls" was only part of the word "skills"). Here the
-string is part of a real traversal path — the trigger is genuine.
-
-## 3. Log Analysis
-
-Log Management shows a **single request** from 106.55.45[.]162:
-
-| Request | Status | Response Size |
-|---|---|---|
-| `GET /?file=../../../../etc/passwd` | **500** | **0** |
-
-There is no follow-up: no encoded variants, no other target files. The source
-tried once and stopped.
-
-## 4. Planned Test Check
-
-No planned-test notification matching this source, target and date was
-identified → **Not planned**.
-
-## 5. Direction of Traffic
-
-External source → internal web server: **Internet → Company Network**.
-
-## 6. Was the Attack Successful?
-
-No.
-
-- **HTTP 500** — the server failed while handling the request instead of
-  serving a file.
-- **Response size 0** — nothing was returned. A successful read of
-  `/etc/passwd` would produce a 200 response carrying the file's contents.
-
-File inclusion reads a file rather than running a command, so endpoint command
-history is not the relevant evidence here; the web response is.
-
-## 7. Verdict & Rationale
-
-**True Positive.** A genuine LFI attempt from an external address, correctly
-detected. It failed, which affects the response actions, not the verdict.
-
-## 8. Actions Taken / Recommended
-
-- Alert closed as **True Positive**; no Tier 2 escalation required (no data
-  returned).
-- Recommended: block 106.55.45[.]162 at the perimeter.
-- Recommended: review how the `file` parameter is handled. The request ended
-  in a server error rather than a clean rejection, which suggests the input
-  reached the file-loading code. An allow-list of permitted files would be
-  safer.
-
-## 9. Lessons Learned
-
-- **LFI vs RFI is decided by the parameter value:** a local path with `../`
-  is LFI, an external `http://` address is RFI.
-- **Same string, different verdicts.** A substring rule fired in both SOC167
-  ("ls" in "skills" → False Positive) and here ("passwd" in a traversal path
-  → True Positive). The rule's match is only the starting point.
-- **A 500 is a failed attack but not a clean bill of health.** It shows the
-  attacker's input broke something in the application, which is worth
-  reporting to the application owner.
+## 4. Lessons Learned
+- The same kind of substring rule can fire on a real attack and on an innocent
+  word. The match is only the starting point.
+- For file inclusion the evidence is in the web response. Nothing is executed,
+  so command history is not the place to look.
+- A server error in response to attacker input is worth reporting to the
+  application owner even when nothing was disclosed, because it shows the
+  input reached code that could not handle it.

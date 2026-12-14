@@ -1,32 +1,38 @@
 # SOC120 - Phishing Mail Detected - Internal to Internal
 
-**Date:** investigated 2026-12-14
 **Analyst:** Yakup Efe Çelebi
-**Severity:** Medium
-**Verdict: FALSE POSITIVE** *(benign internal mail — rule misfire)*
+**Platform:** LetsDefend SOC simulation
+**Category:** Phishing / Exchange
+**Status:** Investigated and closed (playbook completed)
 
-## 1. Alert Summary
-Exchange alert: mail flagged as phishing, sent **internally** from `john@letsdefend.io` to
-`susie@letsdefend.io`, subject **"Meeting"**. SMTP Address `172.16.20.3` = the company's own
-internal mail server. Device Action: Allowed.
+> This writeup documents how the alert was investigated, not the answer key.
+> The verdict, playbook answers and exact findings are left out on purpose so
+> the exercise stays an exercise.
 
-## 2. Hypothesis
-If real: a compromised internal account spreading phishing laterally. If not: ordinary
-employee-to-employee mail that tripped the rule.
+## 1. What the Alert Showed
+A phishing rule fired on an e-mail sent from one internal mailbox to another.
+The alert provides sender, recipient, subject and the SMTP source address.
 
-## 3. Investigation & Evidence
-- **Email Security:** reviewed the mail — ordinary meeting-related content; **no attachment,
-  no URL**, no credential request, no urgency/spoofing indicators.
-- Sender is a legitimate internal account and the SMTP source is the internal mail server
-  (172.16.20.3), consistent with normal internal mail flow.
-- Nothing to detonate, no IOC to look up — there is no payload at all.
+## 2. Questions I Set Out to Answer
+1. Is this a compromised internal account spreading phishing to colleagues,
+   or ordinary employee-to-employee mail?
+2. Does the mail carry anything that could harm the recipient: a link, an
+   attachment, a request for credentials?
+3. Is the sending path consistent with normal internal mail flow?
 
-## 4. Verdict & Rationale
-**False Positive.** The detection rule fired on a benign internal mail. A phishing verdict
-requires a malicious element (URL/attachment/social engineering); none exists. Key lesson:
-**TP/FP judges whether the threat is real** — here there is no threat.
+## 3. How I Investigated
+- **Mail content:** opened the message in Email Security and checked for
+  attachments, URLs, urgency, impersonation and credential requests.
+- **Sending path:** compared the SMTP source address in the alert with the
+  company's own mail server to see whether the mail travelled the normal
+  internal route.
+- **Indicators:** listed what could be looked up or detonated (hashes, URLs,
+  domains) and proceeded according to what was actually present.
 
-## 5. Actions / Recommendations
-- Close as FP; no containment, no mail purge
-- Feedback to the SIEM/rule owner: internal-to-internal mails with no URL/attachment
-  should be tuned to reduce noise (the union-search FP lesson from SOC Fundamentals)
+## 4. Lessons Learned
+- A phishing verdict needs a malicious element. The rule firing is only the
+  reason to look, not the conclusion.
+- Internal-to-internal alerts have two very different explanations, and the
+  mail content is what separates them.
+- Closing an alert is also a chance to give feedback on the rule that raised
+  it, so the same noise does not come back.

@@ -3,26 +3,30 @@
 Hands-on **Tier 1 SOC Analyst** practice: investigation writeups for SOC alerts
 I triaged on the [LetsDefend](https://letsdefend.io) platform.
 
-Every report documents the full investigation — not just the answer:
-alert summary, hypothesis, evidence collected, kill chain / MITRE ATT&CK mapping,
-verdict with rationale, and the response actions taken.
+Every writeup documents the investigation method rather than the result:
+what the alert showed, the questions I set out to answer, which logs and tools
+I used and why, and what I learned.
 
 ## 📂 Reports
 
-| # | Alert | Category | Verdict | Report |
-|---|-------|----------|---------|--------|
-| 1 | SOC141 - Phishing URL Detected | Phishing / Proxy | ✅ True Positive | [Read](reports/SOC141-phishing-url-detected.md) |
-| 2 | SOC140 - Phishing Mail Detected - Suspicious Task Scheduler | Phishing / Exchange | ✅ True Positive (blocked) | [Read](reports/SOC140-phishing-mail-suspicious-task-scheduler.md) |
-| 3 | SOC114 - Malicious Attachment Detected | Phishing / Exchange | ✅ True Positive (executed, C2, contained) | [Read](reports/SOC114-malicious-attachment-detected.md) |
-| 4 | SOC120 - Phishing Mail Detected - Internal to Internal | Phishing / Exchange | ❎ False Positive | [Read](reports/SOC120-phishing-mail-internal-to-internal.md) |
-| 5 | Challenge: Phishing Email (German PayPal lure) | Email header & URL analysis | 🎣 Solved 5/5 (method writeup, no answer key) | [Read](reports/challenge-phishing-email.md) |
-| 6 | SOC165 - Possible SQL Injection Payload Detected | Web Attack / SQLi | ✅ True Positive (unsuccessful) | [Read](reports/SOC165-possible-sql-injection-payload-detected.md) |
-| 7 | SOC166 - Javascript Code Detected in Requested URL | Web Attack / XSS | ✅ True Positive (unsuccessful) | [Read](reports/SOC166-javascript-code-detected-in-requested-url.md) |
-| 8 | SOC167 - LS Command Detected in Requested URL | Web Attack / Command Injection rule | ❎ False Positive | [Read](reports/SOC167-ls-command-detected-in-requested-url.md) |
-| 9 | SOC168 - Whoami Command Detected in Request Body | Web Attack / Command Injection | ✅ True Positive (successful, escalated) | [Read](reports/SOC168-whoami-command-detected-in-request-body.md) |
-| 10 | SOC169 - Possible IDOR Attack Detected | Web Attack / IDOR | ✅ True Positive (successful, escalated) | [Read](reports/SOC169-possible-idor-attack-detected.md) |
-| 11 | SOC170 - Passwd Found in Requested URL - Possible LFI Attack | Web Attack / LFI | ✅ True Positive (unsuccessful) | [Read](reports/SOC170-passwd-found-in-requested-url.md) |
-| 12 | Challenge: Http Basic Auth | PCAP analysis / Wireshark | 🔓 Solved 7/7 (method writeup, no answer key) | [Read](reports/challenge-http-basic-auth.md) |
+| # | Alert / Challenge | Category | Investigation focus | Writeup |
+|---|---|---|---|---|
+| 1 | SOC141 - Phishing URL Detected | Phishing / Proxy | Proxy vs mail logs, sandbox analysis, scoping | [Read](reports/SOC141-phishing-url-detected.md) |
+| 2 | SOC140 - Phishing Mail Detected - Suspicious Task Scheduler | Phishing / Exchange | Attachment hash analysis, delivery check | [Read](reports/SOC140-phishing-mail-suspicious-task-scheduler.md) |
+| 3 | SOC114 - Malicious Attachment Detected | Phishing / Exchange | Three-source timeline (mail, proxy, endpoint) | [Read](reports/SOC114-malicious-attachment-detected.md) |
+| 4 | SOC120 - Phishing Mail Detected - Internal to Internal | Phishing / Exchange | Mail content and sending-path review | [Read](reports/SOC120-phishing-mail-internal-to-internal.md) |
+| 5 | Challenge: Phishing Email | Email header & URL analysis | Header reading, SPF, domain vs full-URL lookup (5/5) | [Read](reports/challenge-phishing-email.md) |
+| 6 | SOC165 - Possible SQL Injection Payload Detected | Web Attack / SQLi | Payload decoding, response-size analysis | [Read](reports/SOC165-possible-sql-injection-payload-detected.md) |
+| 7 | SOC166 - Javascript Code Detected in Requested URL | Web Attack / XSS | Reflection check, victim-side traffic search | [Read](reports/SOC166-javascript-code-detected-in-requested-url.md) |
+| 8 | SOC167 - LS Command Detected in Requested URL | Web Attack / Command Injection rule | Match-context check, source traffic review | [Read](reports/SOC167-ls-command-detected-in-requested-url.md) |
+| 9 | SOC168 - Whoami Command Detected in Request Body | Web Attack / Command Injection | POST body reading, web log vs command history | [Read](reports/SOC168-whoami-command-detected-in-request-body.md) |
+| 10 | SOC169 - Possible IDOR Attack Detected | Web Attack / IDOR | Behavioral pattern, per-ID response comparison | [Read](reports/SOC169-possible-idor-attack-detected.md) |
+| 11 | SOC170 - Passwd Found in Requested URL - Possible LFI Attack | Web Attack / LFI | Traversal path reading, response check | [Read](reports/SOC170-passwd-found-in-requested-url.md) |
+| 12 | Challenge: Http Basic Auth | PCAP analysis / Wireshark | Header-driven display filters (7/7) | [Read](reports/challenge-http-basic-auth.md) |
+
+All twelve were investigated and closed on the platform. The writeups describe
+**how** each one was investigated. Verdicts, playbook answers and challenge
+answers are deliberately left out, so nothing here works as an answer key.
 
 *(Updated with every new investigation.)*
 

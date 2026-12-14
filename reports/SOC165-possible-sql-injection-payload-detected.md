@@ -1,49 +1,49 @@
 # SOC165 - Possible SQL Injection Payload Detected
 
 **Analyst:** Yakup Efe Çelebi
-**Severity:** High · **Type:** Web Attack · **MITRE:** T1190 (Exploit Public-Facing Application)
-**Verdict: TRUE POSITIVE** *(real SQL injection attempt — unsuccessful, no escalation; block source IP)*
+**Platform:** LetsDefend SOC simulation
+**Category:** Web Attack · **MITRE:** T1190 (Exploit Public-Facing Application)
+**Status:** Investigated and closed (playbook completed)
 
-## 1. Alert Summary
-WAF/SIEM rule fired on a request to the public web server **WebServer1001** (172.16.17.18):
-`GET /search/?q=%22%20OR%201%20%3D%201%20--%20-` from external IP `167.99.169[.]17`.
-Trigger reason: "Requested URL Contains OR 1 = 1". **Device Action: Allowed** — the request
-reached the server. User-Agent is a plain Firefox string (spoofable, proves nothing).
+> This writeup documents how the alert was investigated, not the answer key.
+> The verdict, playbook answers and exact findings are left out on purpose so
+> the exercise stays an exercise.
 
-## 2. Payload Analysis
-URL-decoding the requests from the attacker IP in the access logs:
+## 1. What the Alert Showed
+A rule fired on a GET request to a search endpoint of an internal web server,
+because the URL contained an always-true SQL condition in URL-encoded form.
+The alert provides the source and destination addresses, the requested URL and
+the device action.
 
-| Encoded | Decoded | Technique |
-|---|---|---|
-| `%22%20OR%201%20%3D%201%20--%20-` | `" OR 1 = 1 -- -` | Always-true condition (double-quote context) |
-| `1%27%20ORDER%20BY%203--%2B` | `1' ORDER BY 3-- +` | **Column-count enumeration** — preparation for a UNION-based injection |
-| `%27%20OR%20%27x%27%3D%27x` | `' OR 'x'='x` | Always-true condition (single-quote context) |
+## 2. Questions I Set Out to Answer
+1. What does the payload say once it is decoded, and what is it trying to do?
+2. What else did the same source send?
+3. Is this an authorized test?
+4. In which direction does the traffic flow?
+5. Did any of the requests succeed?
 
-This is a systematic probe: testing quote context first, then mapping column count for
-UNION SELECT — standard SQLi methodology, not random noise.
+## 3. How I Investigated
+- **Payload decoding:** URL-decoded each request by hand (`%22`, `%27`, `%20`,
+  `%3D`) and put the results in a table with the technique each one
+  represents: quote-context testing, always-true conditions, column counting
+  with `ORDER BY`.
+- **Log review:** searched Log Management for the source address and read the
+  raw log of every request in order, noting status code and response size.
+- **Planned test:** searched the mailbox for announcements mentioning the
+  addresses or a penetration test, then compared any hit against the alert on
+  three points: target host, source and date.
+- **Success, from the web side:** compared the response sizes and status codes
+  of the injection attempts with each other and with a normal request.
+- **Success, from the host side:** checked the web server's terminal history
+  in Endpoint Security for commands around the time of the attack, since SQL
+  injection can lead to command execution.
 
-## 3. Was It a Planned Test?
-Mailbox search surfaced a "Planned Scanning" announcement — but scope-checking eliminated it:
-it covers host **PentestMachine (172.16.20.5)** on **13.06.2021**, while our traffic comes from
-an **external** IP in **February 2022**. Wrong host, wrong source, wrong date → **not a planned
-test**. (Lesson: finding a pentest mail is not enough — the scope must match.)
-
-## 4. Was the Attack Successful?
-Two independent sources say no:
-- **Access logs:** every injection attempt returned **HTTP 500 with a constant 948-byte
-  response** — the same error page each time. A successful injection leaks data, which
-  shows up as larger / varying response sizes. No variation = nothing returned.
-- **Endpoint (terminal history):** no command execution around the attack window — only
-  routine admin deployment (docker-compose) three weeks earlier. No `xp_cmdshell`-style
-  post-exploitation.
-
-Traffic direction: Internet → Company Network (external attacker against internal web server).
-
-## 5. Verdict & Rationale
-**True Positive.** The rule caught a genuine SQL injection attack. The attempts failing does
-not change the verdict — it changes the response: no Tier 2 escalation, no containment needed.
-
-## 6. Actions / Recommendations
-- Block `167.99.169[.]17` at the perimeter firewall
-- Review input validation / parameterized queries on the `/search` endpoint
-- Keep monitoring the endpoint for retries from new source IPs
+## 4. Lessons Learned
+- Web attacks are investigated in the web logs first. Endpoint data comes in
+  later, to confirm or rule out what happened after the request.
+- Response size is the main tool for judging an injection: leaked data changes
+  the size, an error page does not.
+- Finding a penetration-test e-mail is not enough. Its scope has to match the
+  alert's host, source and date.
+- Planned-test announcements are found by searching mail content, not by
+  filtering on the attacker's address as sender.
