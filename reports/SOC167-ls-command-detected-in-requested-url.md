@@ -83,8 +83,11 @@ substring. As written, it will fire on any URL containing words such as
 
 ## 8. Result & Lessons Learned
 
-Platform result: verdict and traffic classification correct; one playbook
-question missed (playbook success 50%).
+Platform result: verdict and traffic classification correct on the first
+attempt; one playbook question missed (playbook success 50%). I re-opened the
+alert and re-ran the playbook with the corrected answer (100%). Answering
+*Yes* opens a follow-up step that asks whether that other traffic is
+malicious — it is not, which leads to the same False Positive verdict.
 
 - **The missed question:** "Is There a Different Request/Traffic?" I answered
   *No*, reading it as "is there different **malicious** traffic". The expected
