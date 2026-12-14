@@ -7,7 +7,7 @@ Every writeup documents the investigation method rather than the result:
 what the alert showed, the questions I set out to answer, which logs and tools
 I used and why, and what I learned.
 
-## 📂 Reports
+## Reports
 
 | # | Alert / Challenge | Category | Investigation focus | Writeup |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ answers are deliberately left out, so nothing here works as an answer key.
 
 *(Updated with every new investigation.)*
 
-## 🔍 Methodology
+## Methodology
 
 Each alert is handled with the same 5-step triage discipline:
 
@@ -45,14 +45,14 @@ Each alert is handled with the same 5-step triage discipline:
 Closing checklist on every alert: *Did I over-trust VirusTotal? Did I cut the
 sandbox short? Did I check for other victims? Did I check the scan date?*
 
-## 🛠 Tooling
+## Tooling
 
 **Platform:** LetsDefend SIEM (Monitoring) · Log Management · EDR (Endpoint
 Security) · Case Management · Threat Intel · Sandbox
 
 **External:** VirusTotal · Hybrid Analysis · AbuseIPDB · MXToolbox · Cisco Talos
 
-## ⚠️ Note
+## Note
 
 All investigations are performed in LetsDefend's simulated SOC environment for
 training purposes. Malicious indicators in reports are defanged (`hxxp`, `[.]`).
