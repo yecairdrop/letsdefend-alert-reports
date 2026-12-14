@@ -81,18 +81,15 @@ separator (`;ls`, `|ls`, `&&ls`) or as a standalone token — instead of a plain
 substring. As written, it will fire on any URL containing words such as
 "skills", "tools" or "details".
 
-## 8. Result & Lessons Learned
+## 8. Lessons Learned
 
-Platform result: verdict and traffic classification correct on the first
-attempt; one playbook question missed (playbook success 50%). I re-opened the
-alert and re-ran the playbook with the corrected answer (100%). Answering
-*Yes* opens a follow-up step that asks whether that other traffic is
-malicious — it is not, which leads to the same False Positive verdict.
+My verdict was correct on the first attempt, but I misread one step of the
+platform playbook and had to re-run it. I had treated a question about the
+source's other traffic as if it only asked about *malicious* traffic.
 
-- **The missed question:** "Is There a Different Request/Traffic?" I answered
-  *No*, reading it as "is there different **malicious** traffic". The expected
-  answer was *Yes* — other requests from the same source did exist (section 4),
-  they were simply benign. Playbook questions should be answered literally.
+- **Read each step literally.** Whether other traffic exists and whether that
+  traffic is malicious are two separate questions, and they are checked in
+  that order.
 - **A rule's name is not evidence.** "LS Command Detected" was a string match
   with no command behind it. The verdict comes from the URL and the traffic,
   not from the alert title.

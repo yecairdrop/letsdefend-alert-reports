@@ -15,7 +15,7 @@ verdict with rationale, and the response actions taken.
 | 2 | SOC140 - Phishing Mail Detected - Suspicious Task Scheduler | Phishing / Exchange | ✅ True Positive (blocked) | [Read](reports/SOC140-phishing-mail-suspicious-task-scheduler.md) |
 | 3 | SOC114 - Malicious Attachment Detected | Phishing / Exchange | ✅ True Positive (executed, C2, contained) | [Read](reports/SOC114-malicious-attachment-detected.md) |
 | 4 | SOC120 - Phishing Mail Detected - Internal to Internal | Phishing / Exchange | ❎ False Positive | [Read](reports/SOC120-phishing-mail-internal-to-internal.md) |
-| 5 | Challenge: Phishing Email (German PayPal lure) | Email header & URL analysis | 🎣 Phishing (5/5 solved) | [Read](reports/challenge-phishing-email.md) |
+| 5 | Challenge: Phishing Email (German PayPal lure) | Email header & URL analysis | 🎣 Solved 5/5 (method writeup, no answer key) | [Read](reports/challenge-phishing-email.md) |
 | 6 | SOC165 - Possible SQL Injection Payload Detected | Web Attack / SQLi | ✅ True Positive (unsuccessful) | [Read](reports/SOC165-possible-sql-injection-payload-detected.md) |
 | 7 | SOC166 - Javascript Code Detected in Requested URL | Web Attack / XSS | ✅ True Positive (unsuccessful) | [Read](reports/SOC166-javascript-code-detected-in-requested-url.md) |
 | 8 | SOC167 - LS Command Detected in Requested URL | Web Attack / Command Injection rule | ❎ False Positive | [Read](reports/SOC167-ls-command-detected-in-requested-url.md) |

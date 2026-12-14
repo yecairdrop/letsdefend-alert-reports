@@ -39,7 +39,7 @@ MITRE: T1598.001 (Phishing for Information: Spearphishing Attachment), credentia
 
 ## 6. Verdict & Rationale
 **True Positive.** Malicious attachment delivered AND executed; C2 traffic and credential
-harvesting observed. (Playbook: Delivered → Opened → TP; success rate 100%.)
+harvesting observed.
 
 ## 7. Actions / Recommendations
 - Containment (done) · block C2 IP 140.82.121[.]3 and sender/SMTP IP at gateway
