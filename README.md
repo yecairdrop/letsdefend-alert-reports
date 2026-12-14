@@ -20,6 +20,7 @@ verdict with rationale, and the response actions taken.
 | 7 | SOC166 - Javascript Code Detected in Requested URL | Web Attack / XSS | ✅ True Positive (unsuccessful) | [Read](reports/SOC166-javascript-code-detected-in-requested-url.md) |
 | 8 | SOC167 - LS Command Detected in Requested URL | Web Attack / Command Injection rule | ❎ False Positive | [Read](reports/SOC167-ls-command-detected-in-requested-url.md) |
 | 9 | SOC168 - Whoami Command Detected in Request Body | Web Attack / Command Injection | ✅ True Positive (successful, escalated) | [Read](reports/SOC168-whoami-command-detected-in-request-body.md) |
+| 10 | SOC169 - Possible IDOR Attack Detected | Web Attack / IDOR | ✅ True Positive (successful, escalated) | [Read](reports/SOC169-possible-idor-attack-detected.md) |
 
 *(Updated with every new investigation.)*
 
