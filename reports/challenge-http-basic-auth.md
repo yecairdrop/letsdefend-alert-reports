@@ -4,11 +4,18 @@
 **Type:** Network traffic analysis with Wireshark (LetsDefend challenge, solved 7/7)
 **Finding:** Basic Authentication credentials recovered in clear text from unencrypted HTTP traffic
 
+> This writeup documents the method, not the answer key. Exact answer values
+> are left out on purpose so the challenge stays a challenge.
+
 ## 1. Scenario
 
 A log pointed to a possible attack against a web server and a packet capture
 was provided for analysis: `webserver.em0.pcap` (65 packets). The file was
 opened in Wireshark inside the challenge VM.
+
+The seven questions cover three things: how much HTTP activity the capture
+holds, what the client and the server reveal about themselves, and which
+credentials were used to log in.
 
 ## 2. Approach
 
@@ -25,58 +32,35 @@ Instead of clicking through packets, each question was reduced to two steps:
 | Login credentials | Client | `Authorization` | `http.authorization` |
 | Server software, OS, OpenSSL | Server | `Server` | `http.server` |
 
-## 3. Findings
+## 3. Walkthrough
 
-**GET requests.** `http.request.method == "GET"` leaves 5 of the 65 packets
-(frames 12, 21, 37, 47, 57). The requests examined come from client
-192.168.63.20 and ask for `/` with `Host: 192.168.63.100`, over port 80.
+**Counting GET requests.** Applying `http.request.method == "GET"` and reading
+the "Displayed" counter in the status bar gives the number directly — no
+manual counting.
 
-**Client.** The `User-Agent` header shows a text-mode browser:
+**Identifying the client.** Opening any request and expanding the *Hypertext
+Transfer Protocol* section shows the `User-Agent` header. Here it identifies a
+text-mode browser together with the libraries it was built against.
 
-```
-User-Agent: Lynx/2.8.7rel.1 libwww-FM/2.14 SSL-MM/1.4.1 OpenSSL/0.9.8n
-```
+**Identifying the server.** The server describes itself in the `Server`
+response header. One line gives the web server product and version, the
+operating system (in parentheses) and the OpenSSL build.
 
-**Server.** The `Server` header in the responses identifies the stack:
+A detail worth noting: the client's `User-Agent` also contains an OpenSSL
+version. That one belongs to the client. The question asks about the server,
+so the value has to come from the `Server` header.
 
-| Item | Value |
-|---|---|
-| Web server | Apache/2.2.15 |
-| Operating system | FreeBSD |
-| OpenSSL | OpenSSL/0.9.8n |
-
-The User-Agent also contains an OpenSSL version, but that one belongs to the
-client. The server's version has to be read from the `Server` header — in this
-capture the two happen to match.
-
-**Credentials.** The first GET (frame 12) carries no `Authorization` header.
-The next one (frame 21) does:
+**Recovering the credentials.** The first request in the capture has no
+`Authorization` header. A later request does:
 
 ```
-Authorization: Basic d2ViYWRtaW46VzNiNERtMW4=
+Authorization: Basic <base64 string>
 ```
 
-Wireshark decodes the value directly under the header as
-`Credentials: webadmin:W3b4Dm1n`.
+Expanding that header in Wireshark shows a decoded `Credentials:` line in the
+form `username:password`. No cracking and no external tool is needed.
 
-| Item | Value |
-|---|---|
-| Username | `webadmin` |
-| Password | `W3b4Dm1n` |
-
-## 4. Answers
-
-| # | Question | Answer |
-|---|---|---|
-| 1 | How many HTTP GET requests are in the pcap? | 5 |
-| 2 | Server operating system | FreeBSD |
-| 3 | Web server software and version | Apache/2.2.15 |
-| 4 | OpenSSL version on the server | OpenSSL/0.9.8n |
-| 5 | Client user-agent | Lynx/2.8.7rel.1 libwww-FM/2.14 SSL-MM/1.4.1 OpenSSL/0.9.8n |
-| 6 | Basic Authentication username | webadmin |
-| 7 | Basic Authentication password | W3b4Dm1n |
-
-## 5. Why This Matters
+## 4. Why This Matters
 
 - **Base64 is encoding, not encryption.** There is no key. Anyone who sees the
   header can reverse it, and Wireshark does so automatically.
@@ -84,17 +68,17 @@ Wireshark decodes the value directly under the header as
   as here) the credentials travel readable in every authenticated request.
   Anyone able to capture traffic on the path gets the password.
 - **The `Server` header helps attackers too.** Exact product and version
-  numbers tell an attacker which known vulnerabilities to try. Apache 2.2.15
-  and OpenSSL 0.9.8n are both long out of support.
+  numbers tell an attacker which known vulnerabilities to try. The versions
+  exposed in this capture are long out of support.
 
-## 6. Recommendations
+## 5. Recommendations
 
 - Serve the site over HTTPS only and redirect HTTP to HTTPS.
-- Rotate the exposed `webadmin` password; treat it as compromised.
+- Rotate the exposed account's password; treat it as compromised.
 - Reduce the detail in the `Server` header (`ServerTokens Prod` in Apache).
-- Upgrade the outdated Apache and OpenSSL versions.
+- Upgrade the outdated web server and OpenSSL versions.
 
-## 7. Lessons Learned
+## 6. Lessons Learned
 
 - A pcap holds what a log only summarizes: full headers and payloads, not just
   URL, status and size.

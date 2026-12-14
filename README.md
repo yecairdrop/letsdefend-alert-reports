@@ -22,7 +22,7 @@ verdict with rationale, and the response actions taken.
 | 9 | SOC168 - Whoami Command Detected in Request Body | Web Attack / Command Injection | ✅ True Positive (successful, escalated) | [Read](reports/SOC168-whoami-command-detected-in-request-body.md) |
 | 10 | SOC169 - Possible IDOR Attack Detected | Web Attack / IDOR | ✅ True Positive (successful, escalated) | [Read](reports/SOC169-possible-idor-attack-detected.md) |
 | 11 | SOC170 - Passwd Found in Requested URL - Possible LFI Attack | Web Attack / LFI | ✅ True Positive (unsuccessful) | [Read](reports/SOC170-passwd-found-in-requested-url.md) |
-| 12 | Challenge: Http Basic Auth | PCAP analysis / Wireshark | 🔓 Clear-text credentials recovered (7/7 solved) | [Read](reports/challenge-http-basic-auth.md) |
+| 12 | Challenge: Http Basic Auth | PCAP analysis / Wireshark | 🔓 Solved 7/7 (method writeup, no answer key) | [Read](reports/challenge-http-basic-auth.md) |
 
 *(Updated with every new investigation.)*
 
