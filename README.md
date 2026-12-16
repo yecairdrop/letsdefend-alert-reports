@@ -23,8 +23,9 @@ I used and why, and what I learned.
 | 10 | SOC169 - Possible IDOR Attack Detected | Web Attack / IDOR | Behavioral pattern, per-ID response comparison | [Read](reports/SOC169-possible-idor-attack-detected.md) |
 | 11 | SOC170 - Passwd Found in Requested URL - Possible LFI Attack | Web Attack / LFI | Traversal path reading, response check | [Read](reports/SOC170-passwd-found-in-requested-url.md) |
 | 12 | Challenge: Http Basic Auth | PCAP analysis / Wireshark | Header-driven display filters (7/7) | [Read](reports/challenge-http-basic-auth.md) |
+| 13 | Challenge: Investigate Web Attack | Access log analysis / Multi-stage web attack | Stage boundaries, baseline vs differing responses (7/7) | [Read](reports/challenge-investigate-web-attack.md) |
 
-All twelve were investigated and closed on the platform. The writeups describe
+All thirteen were investigated and closed on the platform. The writeups describe
 **how** each one was investigated. Verdicts, playbook answers and challenge
 answers are deliberately left out, so nothing here works as an answer key.
 
