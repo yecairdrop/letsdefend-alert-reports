@@ -3,7 +3,7 @@
 **Analyst:** Yakup Efe Çelebi
 **Platform:** LetsDefend SOC simulation
 **Category:** Phishing / Exchange · **MITRE:** T1566, T1566.002, T1059, T1204
-**Status:** Investigated and closed
+**Status:** Investigated and closed (playbook completed)
 
 > This writeup documents how the alert was investigated, not the answer key.
 > The verdict, playbook answers and exact findings are left out on purpose so
@@ -45,10 +45,15 @@ attachment.
   - which process was the parent of the shell
 - **Timeline:** mail arrival, mailbox access, download, first process start
   and first command placed on one line, each with the source it came from.
+- **Response:** worked through the playbook in order (parse the mail, check
+  for links and attachments, analyse them, confirm delivery, confirm whether
+  the user opened it) and chose the mailbox and host actions from what the
+  timeline showed.
 
 ## 4. Limits of What I Confirmed
-- The endpoint evidence was enough to reach a verdict, and I closed the alert
-  on it. I did not complete the platform playbook for this alert.
+- My verdict rested mainly on endpoint evidence. On the first pass I closed
+  the alert before finishing the playbook, then reopened it and completed
+  every step.
 - Outbound connections from the host should be confirmed in network logs
   independently of the reputation report: a report says where a sample usually
   connects, the logs say where this host actually connected.
