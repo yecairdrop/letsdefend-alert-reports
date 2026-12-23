@@ -25,8 +25,9 @@ I used and why, and what I learned.
 | 12 | Challenge: Http Basic Auth | PCAP analysis / Wireshark | Header-driven display filters (7/7) | [Read](reports/challenge-http-basic-auth.md) |
 | 13 | Challenge: Investigate Web Attack | Access log analysis / Multi-stage web attack | Stage boundaries, baseline vs differing responses (7/7) | [Read](reports/challenge-investigate-web-attack.md) |
 | 14 | SOC282 - Phishing Alert - Deceptive Mail Detected | Phishing / Exchange | Process tree and parent-child reading, hash from EDR, user vs program attribution | [Read](reports/SOC282-phishing-alert-deceptive-mail-detected.md) |
+| 15 | SOC104 - Malware Detected | Malware | Hash reputation reading, separating sandbox noise from infrastructure, working without endpoint visibility | [Read](reports/SOC104-malware-detected.md) |
 
-All fourteen were investigated and closed on the platform. The writeups describe
+All fifteen were investigated and closed on the platform. The writeups describe
 **how** each one was investigated. Verdicts, playbook answers and challenge
 answers are deliberately left out, so nothing here works as an answer key.
 
